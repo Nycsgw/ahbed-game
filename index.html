@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>اهبد | لعبة التحدي والسرعة</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=13">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3209690944379221"
      crossorigin="anonymous"></script>
 </head>
@@ -53,12 +53,10 @@
         </ul>
       </div>
 
-      <p class="subtitle"></p>
-
       <ul class="rules-list">
         <li class="rule-item">
           <span class="rule-icon">⚡</span>
-          <span><strong>الجولات :</strong>اللعبه تتكون من 10 جولات والباقي اكتشفه بنفسك   .</span>
+          <span><strong>الجولات :</strong> 10 جولات متنوعة وتقدر تختار الكاتقوريات اللي تعجبك داخل الغرفة (300 سؤال).</span>
         </li>
         <li class="rule-item">
           <span class="rule-icon">🏆</span>
@@ -67,9 +65,8 @@
       </ul>
 
       <button onclick="startWithEffect(this)" class="arcade-cta-btn">
-        <span>🚀 ابدأ  الآن</span>
+        <span>🚀 ابدأ الآن</span>
       </button>
-
     </section>
 
     <!-- =====================================================
@@ -78,11 +75,10 @@
     <section id="login-screen" class="card glass-panel hidden">
       <div class="mini-header-badge">🎮 إعداد اللاعب</div>
       <h2 class="section-heading">ارسل الكود لاصدقائك واجلدهم</h2>
-      <p class="subtitle"></p>
 
       <div class="form-group">
         <label class="form-label" for="player-name-input">عرفنا عليك</label>
-        <input id="player-name-input" type="text" maxlength="15" class="input-field" placeholder="مثال: نواف . ونعم ">
+        <input id="player-name-input" type="text" maxlength="15" class="input-field" placeholder="مثال: نواف . ونعم">
       </div>
 
       <button type="button" onclick="createRoom()" class="arcade-cta-btn" style="margin-bottom: 4px;">
@@ -100,7 +96,7 @@
     </section>
 
     <!-- =====================================================
-         2. غرفة الانتظار (Lobby)
+         2. غرفة الانتظار (Lobby) + اختيار الكاتقوريات
          ===================================================== -->
     <section id="lobby-screen" class="card glass-panel hidden">
       <div class="room-header">
@@ -116,6 +112,15 @@
 
       <ul id="lobby-players-list" class="players-list"></ul>
 
+      <div class="cat-picker-box">
+        <div class="cat-picker-header">
+          <span class="cat-picker-title">📚 اختر الكاتقوريات (10 أقسام):</span>
+          <button type="button" id="select-all-cats-btn" onclick="toggleAllCategories()" class="cat-all-btn">تحديد الكل</button>
+        </div>
+        <p id="cat-picker-hint" class="cat-picker-hint">اختر كاتقوري واحد أو أكثر (بدون اختيار = عشوائي من الكل)</p>
+        <div id="categories-grid" class="categories-grid"></div>
+      </div>
+
       <div class="lobby-actions">
         <button id="add-bot-btn" onclick="addTestPlayer()" class="btn btn-secondary">
           + إضافة بوت منافس للتجربة
@@ -127,71 +132,70 @@
           خروج من الغرفة
         </button>
       </div>
-
     </section>
 
     <!-- =====================================================
-         3. شاشة اللعب النشطة
+         3. شاشة اللعب النشطة (متجاوبة عمودي + عرضي)
          ===================================================== -->
     <section id="game-screen" class="hidden game-arena">
-      <div>
-        <!-- الشريط العلوي: رقم الجولة + عداد الجولة + زر الصوت -->
-        <div class="top-bar">
-          <span id="round-text" class="round-pill">جولة 1/10</span>
-          <span id="round-clock-badge" class="round-clock-pill">⏱️ 02:30</span>
-          <span id="remaining-text" class="remaining-badge">المتبقي: 12</span>
-          <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="sound-btn" title="كتم/تشغيل الصوت">🔊</button>
-        </div>
-
-        <!-- لوحة نقاط اللاعبين -->
-        <div id="scoreboard" class="scoreboard"></div>
-
-        <!-- صندوق السؤال -->
-        <div class="question-box">
-          <div style="display:flex; justify-content:center; gap:6px; align-items:center; margin-bottom:5px;">
-            <span id="category-badge" class="category-tag" style="margin-bottom:0;"></span>
-            <span id="mode-badge" class="mode-pill">⚡ شبكة</span>
+      <div class="game-layout-grid">
+        
+        <div class="game-info-col">
+          <div class="top-bar">
+            <span id="round-text" class="round-pill">جولة 1/10</span>
+            <span id="round-clock-badge" class="round-clock-pill">⏱️ 02:30</span>
+            <span id="remaining-text" class="remaining-badge">المتبقي: 12</span>
+            <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="sound-btn" title="كتم/تشغيل الصوت">🔊</button>
           </div>
-          <h2 id="question-title" class="question-text"></h2>
-        </div>
 
-        <!-- شريط الإدخال + أزرار المساعدة فوق المربعات حتى تبقى المربعات ظاهرة عند فتح الكيبورد -->
-        <div class="top-controls-bar">
-          <form id="answer-form" class="answer-form">
-            <input id="answer-input" type="text" autocomplete="off" class="input-field" placeholder="اكتب إجابة واضغط Enter...">
-            <button id="submit-answer-btn" type="submit" class="btn btn-primary">اهبد</button>
-          </form>
+          <div id="scoreboard" class="scoreboard"></div>
 
-          <div id="feedback-msg" class="feedback-msg" style="margin-top: 4px; margin-bottom: 4px;"></div>
-
-          <div class="ad-helpers-row" style="margin-bottom: 0;">
-            <button type="button" id="hint-ad-btn" onclick="triggerAdAction('hint')" class="helper-ad-btn hint-btn">
-              💡 كشف إجابة <span class="ad-tag">إعلان</span>
-            </button>
-            <button type="button" id="skip-ad-btn" onclick="triggerAdAction('skip')" class="helper-ad-btn skip-btn">
-              ⏭️ تخطي السؤال <span class="ad-tag">إعلان</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- [الطور الأول: جولات 1-5] شبكة الـ 12 مربع -->
-        <div id="grid-container" class="squares-grid"></div>
-
-        <!-- [الطور الثاني: جولات 6-10] ساحة الأدوار الـ 5 -->
-        <div id="turn-mode-container" class="turn-arena hidden">
-          <div class="turn-status-card">
-            <div class="turn-top-row">
-              <span id="turn-player-label" class="turn-player-name">دور: ---</span>
-              <span id="turn-timer-badge" class="timer-pill">⏳ 15ث</span>
+          <div class="question-box">
+            <div style="display:flex; justify-content:center; gap:6px; align-items:center; margin-bottom:5px; flex-wrap:wrap;">
+              <span id="category-badge" class="category-tag" style="margin-bottom:0;"></span>
+              <span id="mode-badge" class="mode-pill">⚡ شبكة</span>
             </div>
-            <div class="timer-bar-bg">
-              <div id="turn-timer-fill" class="timer-bar-fill"></div>
+            <h2 id="question-title" class="question-text"></h2>
+          </div>
+
+          <div class="top-controls-bar">
+            <form id="answer-form" class="answer-form">
+              <input id="answer-input" type="text" autocomplete="off" class="input-field" placeholder="اكتب إجابة واضغط Enter...">
+              <button id="submit-answer-btn" type="submit" class="btn btn-primary">اهبد</button>
+            </form>
+
+            <div id="feedback-msg" class="feedback-msg" style="margin-top: 4px; margin-bottom: 4px;"></div>
+
+            <div class="ad-helpers-row" style="margin-bottom: 0;">
+              <button type="button" id="hint-ad-btn" onclick="triggerAdAction('hint')" class="helper-ad-btn hint-btn">
+                💡 كشف إجابة <span id="hint-limit-tag" class="ad-tag">1/جولة</span>
+              </button>
+              <button type="button" id="skip-ad-btn" onclick="triggerAdAction('skip')" class="helper-ad-btn skip-btn">
+                ⏭️ تخطي السؤال <span id="skip-limit-tag" class="ad-tag">1/قيم</span>
+              </button>
             </div>
           </div>
-
-          <div class="turn-slots-header">الإجابات المسجلة (تُكشف نهاية الجولة):</div>
-          <div id="turn-slots-grid" class="turn-slots-grid"></div>
         </div>
+
+        <div class="game-board-col">
+          <div id="grid-container" class="squares-grid"></div>
+
+          <div id="turn-mode-container" class="turn-arena hidden">
+            <div class="turn-status-card">
+              <div class="turn-top-row">
+                <span id="turn-player-label" class="turn-player-name">دور: ---</span>
+                <span id="turn-timer-badge" class="timer-pill">⏳ 15ث</span>
+              </div>
+              <div class="timer-bar-bg">
+                <div id="turn-timer-fill" class="timer-bar-fill"></div>
+              </div>
+            </div>
+
+            <div class="turn-slots-header">الإجابات المسجلة (تُكشف نهاية الجولة):</div>
+            <div id="turn-slots-grid" class="turn-slots-grid"></div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -205,7 +209,7 @@
   </div>
 
   <!-- =====================================================
-       4. نافذة نهاية الجولة / المباراة
+       4. نافذة نهاية الجولة / المباراة + زر مشاركة النتيجة
        ===================================================== -->
   <div id="end-modal" class="modal-overlay hidden">
     <div class="modal-box">
@@ -217,6 +221,13 @@
       </div>
 
       <ul id="ranking-list" class="ranking-list"></ul>
+
+      <div id="share-result-wrap" class="hidden" style="margin-bottom: 10px;">
+        <button type="button" id="share-result-btn" onclick="shareMatchResult()" class="btn share-result-btn">
+          📤 مشاركة النتيجة مع رابط اللعبة
+        </button>
+        <p id="share-feedback" style="font-size: 0.74rem; color: #34d399; margin-top: 4px; min-height: 16px;"></p>
+      </div>
 
       <div id="modal-ad-space" class="ad-slot ad-banner-modal">
         <span class="ad-placeholder">مساحة إعلانية - بين الجولات (320×50)</span>
@@ -237,7 +248,6 @@
         انتظر انتهاء العدّاد ليتم تنفيذ طلبك تلقائياً
       </p>
 
-      <!-- وحدة إعلان Google AdSense مدمجة داخل النافذة -->
       <div id="reward-adsense-box" style="min-height: 100px; width: 100%; margin: 10px auto; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,0.6); border-radius: 10px; overflow: hidden;">
         <ins class="adsbygoogle"
              style="display:block; width:100%;"
@@ -296,6 +306,7 @@
       getFirestore, doc, setDoc, updateDoc, onSnapshot, runTransaction,
       collection, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { categorizedBank } from "./questions.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCqCIQCwCixFMA60vCI-GiEAfRC845heDw",
@@ -309,9 +320,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const GAME_SITE_URL = "https://ahbed.site";
 
     // =========================================================
-    // محرك المؤثرات الصوتية المدمج (Web Audio API)
+    // محرك المؤثرات الصوتية المدمج
     // =========================================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -321,9 +333,7 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (Ctx) audioCtx = new Ctx();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
@@ -331,39 +341,30 @@
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
-
       const startTime = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-
       osc.type = type;
       osc.frequency.setValueAtTime(freq, startTime);
-
       gain.gain.setValueAtTime(vol, startTime);
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
       osc.connect(gain);
       gain.connect(ctx.destination);
-
       osc.start(startTime);
       osc.stop(startTime + duration);
     }
 
     const sfx = {
       correct(isGolden = false) {
-        playTone(523.25, 'triangle', 0.14, 0, 0.2);     // C5
-        playTone(659.25, 'triangle', 0.18, 0.09, 0.22); // E5
-        if (isGolden) {
-          playTone(1046.5, 'sine', 0.28, 0.18, 0.24);   // C6 رنين ذهبي
-        }
+        playTone(523.25, 'triangle', 0.14, 0, 0.2);
+        playTone(659.25, 'triangle', 0.18, 0.09, 0.22);
+        if (isGolden) playTone(1046.5, 'sine', 0.28, 0.18, 0.24);
       },
       wrong() {
         playTone(210, 'sawtooth', 0.15, 0, 0.15);
         playTone(155, 'sawtooth', 0.22, 0.11, 0.15);
       },
-      tick() {
-        playTone(880, 'sine', 0.05, 0, 0.08);
-      },
+      tick() { playTone(880, 'sine', 0.05, 0, 0.08); },
       timeout() {
         playTone(440, 'square', 0.18, 0, 0.16);
         playTone(349.23, 'square', 0.28, 0.18, 0.16);
@@ -382,49 +383,19 @@
       if (soundEnabled) sfx.tick();
     };
 
-    // تفعيل الصوت عند أول لمسة للشاشة
     document.addEventListener('pointerdown', () => getAudioCtx(), { once: true });
-
-    // =========================================================
-    // بنك الأسئلة
-    // =========================================================
-    const questionsBank = [
-      { category: "🏕️ كشتة وبر", question: "اذكر أداة أو غرض تأخذه معك في رحلة برية", answers: ["حطب","فحم","ولاعة","كبريت","دافور","غاز","ابريق","براد","دلة","فناجيل","بيالات","قهوة","شاي","هيل","سكر","تمر","ماء","جركل","ثلاجة","حافظة","فرشة","زولية","رواق","خيمة","مظلة","كشاف","لمبة","بطارية","محول","اشتراك","منفاخ","ماطور","واير","قلص","كريك","مسحاة","سكين","ساطور","قدر","كاتم","صحن","ملعقة","بهارات","ملح","زيت","بصل","طماطم","لحم","دجاج","رز","خبز","مناديل","صابون","كرسي","طاولة","حبل","شواية","شبك","فراش"] },
-      { category: "🇸🇦 مدن سعودية", question: "اذكر مدينة أو محافظة في السعودية", answers: ["الرياض","جدة","مكة","المدينة","الدمام","الخبر","الظهران","الاحساء","الهفوف","القطيف","الجبيل","حفر الباطن","الخفجي","بريدة","عنيزة","الرس","البكيرية","المذنب","البدائع","حائل","بقعاء","تبوك","الوجه","املج","ضباء","تيماء","حقل","سكاكا","دومة الجندل","القريات","طريف","عرعر","رفحاء","ابها","خميس مشيط","بيشة","النماص","محايل","ظهران الجنوب","الباحة","بلجرشي","المخواة","جازان","صبيا","ابو عريش","صامطة","فرسان","نجران","شرورة","الطائف","ينبع","العلا","رابغ","القنفذة","الليث","الخرج","المجمعة","الزلفي","شقراء","الدوادمي","وادي الدواسر","الافلاج"] },
-      { category: "🚗 سيارات", question: "اذكر شركة أو ماركة سيارات عالمية", answers: ["تويوتا","لكزس","نيسان","انفينيتي","هوندا","مازدا","ميتسوبيشي","سوزوكي","سوبارو","ايسوزو","هيونداي","كيا","جينيسيس","فورد","شفروليه","جي ام سي","جمس","كاديلاك","دودج","جيب","كرايسلر","رام","تسلا","مرسيدس","بي ام دبليو","اودي","بورش","فولكس واجن","اوبل","رينو","بيجو","ستروين","فيات","فيراري","لامبورغيني","مازيراتي","بوغاتي","لاند روفر","رنج روفر","جاكوار","بنتلي","رولز رويس","استون مارتن","مكلارين","ميني","فولفو","شانجان","جيلي","هافال","ام جي","شيري","بي واي دي","تانك","جيتور","لوسيد"] },
-      { category: "🍽️ أكلات شعبية", question: "اذكر أكلة شعبية سعودية أو خليجية", answers: ["كبسة","مندي","مظبي","حنيذ","مدفون","مضغوط","سليق","جريش","قرصان","مرقوق","مطازيز","عريكة","عصيدة","حنيني","كليجا","مصابيب","مراصيع","مقشوش","هريس","ثريد","تشريبة","مجبوس","مقلوبة","بخاري","كوزي","معصوب","مطبق","فول","تميس","شاورما","مشويات","سمبوسة","لقيمات","بليلة","منتو","يغمش","فرموزة","سلتة","فحسة","مفطح","قوزي","صيادية","معدوس","مبثوث"] },
-      { category: "🎮 ألعاب فيديو", question: "اذكر اسم لعبة فيديو أو جوال مشهورة", answers: ["فيفا","كود","كول اوف ديوتي","ببجي","فورتنايت","ماين كرافت","روبلوكس","قراند","جي تي اي","اوفر واتش","فالورانت","كاونتر سترايك","ليج اوف ليجندز","دوتا","ابيكس","وارزون","باتلفيلد","ريد ديد","ذا ويتشر","الدن رينق","دارك سولز","بلود بورن","سيكيرو","قود اوف وار","انشارتد","ذا لاست اوف اس","سبايدرمان","باتمان","اساسنز كريد","فار كراي","ريزدنت ايفل","سايلنت هيل","تيكن","ستريت فايتر","مورتال كومبات","نيد فور سبيد","فورزا","جران توريزمو","روكيت ليق","امونق اس","فول قايز","كلاش اوف كلانس","كلاش رويال","براول ستارز","ماريو","سونيك","زيلدا","بوكيمون","بيس","اي فوتبول"] },
-      { category: "📺 مسلسلات عربية", question: "اذكر اسم مسلسل عربي أو خليجي مشهور", answers: ["طاش ما طاش","شباب البومب","العاصوف","باب الحارة","الزير سالم","التغريبة الفلسطينية","نهاية رجل شجاع","مرايا","بقعة ضوء","ضيعة ضايعة","الخربة","الهيبة","الاختيار","الكبير اوي","جعفر العمدة","البرنس","لن اعيش في جلباب ابي","ليالي الحلمية","رأفت الهجان","المال والبنون","درب الزلق","خالتي قماشة","رقية وسبيكة","الحيالة","جرح الزمن","ساهر الليل","ام البنات","زوارة الخميس","بو كريم","سيلفي","واي فاي","همي همك","غشمشم","اللعبة","موضوع عائلي","رشاش","سكة سفر","منهو ولدنا","ستوديو"] },
-      { category: "🎬 أفلام ومسلسلات أجنبية", question: "اذكر اسم فيلم أو مسلسل أجنبي شهير", answers: ["بريكنق باد","قيم اوف ثرونز","صراع العروش","لا كاسا دي بابيل","البروفيسور","بريزون بريك","الهروب من السجن","ذا ووكنق ديد","سترينجر ثينقز","دارك","فايكنقز","بيكي بلايندرز","فريندز","ذا اوفيس","لوست","ديكستر","شيرلوك","بلاك ميرور","ويست وورلد","ذا بويز","ذا ماندالوريان","سكويد قيم","لعبة الحبار","تيتانيك","افاتار","انسبشن","انترستيلر","ذا دارك نايت","الجوكر","الاب الروحي","قود فاذر","فاست اند فيورس","جون ويك","مهمة مستحيلة","هاري بوتر","سيد الخواتم","حرب النجوم","افنجرز","سبايدرمان","باتمان","سوبرمان","اوبنهايمر","باربي","تروي","قلادياتور"] },
-      { category: "⚽ أندية عربية", question: "اذكر نادي كرة قدم سعودي أو عربي", answers: ["الهلال","النصر","الاتحاد","الاهلي","الشباب","الاتفاق","الفتح","التعاون","الرائد","الفيصلي","الفيحاء","ضمك","ابها","الطائي","الحزم","الوحدة","القادسية","الخليج","الاخدود","العروبة","الخلود","الرياض","العدالة","الباطن","هجر","احد","الانصار","العين","الجزيرة","شباب الاهلي","الوصل","الشارقة","النصر الاماراتي","السد","الدحيل","الريان","الغرافة","العربي","القادسية الكويتي","الكويت","السالمية","المحرق","الرفاع","الاهلي المصري","الزمالك","بيراميدز","الاسماعيلي","المصري","الترجي","النجم الساحلي","الصفاقسي","الافريقي","الوداد","الرجاء","الجيش الملكي","نهضة بركان","شباب بلوزداد","مولودية الجزائر","وفاق سطيف","اتحاد العاصمة","المريخ","الهلال السوداني","الفيصلي الاردني","الوحدات"] },
-      { category: "🏆 أندية أوروبية", question: "اذكر نادي كرة قدم أوروبي أو عالمي", answers: ["ريال مدريد","برشلونة","اتلتيكو مدريد","اشبيلية","فالنسيا","فياريال","ريال سوسيداد","اتلتيك بلباو","ريال بيتيس","جيرونا","مانشستر يونايتد","مانشستر سيتي","ليفربول","ارسنال","تشيلسي","توتنهام","نيوكاسل","استون فيلا","وست هام","ليستر سيتي","ايفرتون","يوفنتوس","ميلان","انتر ميلان","نابولي","روما","لاتسيو","اتالانتا","فيورنتينا","بايرن ميونخ","بوروسيا دورتموند","باير ليفركوزن","لايبزيغ","اينتراخت فرانكفورت","شالكه","باريس سان جيرمان","مارسيليا","ليون","موناكو","ليل","بنفيكا","بورتو","سبورتينغ لشبونة","اياكس","ايندهوفن","فينورد","سلتيك","رينجرز","غلطة سراي","فنربخشة","بشكتاش","بوكا جونيورز","ريفر بليت","فلامنغو","سانتوس"] },
-      { category: "🌍 دول عربية", question: "اذكر دولة عربية", answers: ["السعودية","الامارات","الكويت","قطر","البحرين","عمان","اليمن","العراق","سوريا","لبنان","الاردن","فلسطين","مصر","السودان","ليبيا","تونس","الجزائر","المغرب","موريتانيا","الصومال","جيبوتي","جزر القمر"] },
-      { category: "🗺️ دول أجنبية", question: "اذكر دولة غير عربية في العالم", answers: ["امريكا","كندا","المكسيك","البرازيل","الارجنتين","تشيلي","كولومبيا","بيرو","فنزويلا","بريطانيا","انجلترا","فرنسا","المانيا","ايطاليا","اسبانيا","البرتغال","هولندا","بلجيكا","سويسرا","النمسا","السويد","النرويج","الدنمارك","فنلندا","بولندا","اوكرانيا","روسيا","تركيا","اليونان","رومانيا","بلغاريا","المجر","التشيك","كرواتيا","صربيا","ايرلندا","اسكتلندا","ايسلندا","الصين","اليابان","كوريا الجنوبية","كوريا الشمالية","الهند","باكستان","افغانستان","ايران","اندونيسيا","ماليزيا","تايلاند","سنغافورة","الفلبين","فيتنام","استراليا","نيوزيلندا","جنوب افريقيا","نيجيريا","اثيوبيا","كينيا","غانا","السنغال"] },
-      { category: "🏛️ عواصم", question: "اذكر عاصمة دولة في العالم", answers: ["الرياض","ابوظبي","الكويت","الدوحة","المنامة","مسقط","صنعاء","بغداد","دمشق","بيروت","عمان","القدس","القاهرة","الخرطوم","طرابلس","تونس","الجزائر","الرباط","نواكشوط","مقديشو","جيبوتي","لندن","باريس","برلين","روما","مدريد","لشبونة","امستردام","بروكسل","برن","فيينا","ستوكهولم","اوسلو","كوبنهاغن","هلسنكي","وارسو","كييف","موسكو","انقرة","اثينا","واشنطن","اوتاوا","مكسيكو","برازيليا","بوينس ايرس","بكين","طوكيو","سيول","نيودلهي","اسلام اباد","كابول","طهران","جاكرتا","كوالالمبور","بانكوك","مانيلا","كانبيرا","نيروبي","داكار"] },
-      { category: "🦁 حيوانات برية", question: "اذكر حيواناً برياً أو أليفاً", answers: ["اسد","نمر","فهد","ذئب","ثعلب","ضبع","دب","فيل","زرافة","وحيد القرن","فرس النهر","غزال","مها","وعل","جمل","ناقة","حصان","خيل","حمار","بقر","ثور","خروف","ماعز","تيس","كلب","قط","قطة","ارنب","سنجاب","قنفذ","فار","جرذ","قرد","غوريلا","شمبانزي","كنغر","كوالا","باندا","تمساح","سلحفاة","ثعبان","افعى","ضب","ورل","سحلية","ضفدع","يربوع","جربوع","نيص","ظبي","ايل","جاموس","لاما","نمس","ابن اوى"] },
-      { category: "🦅 طيور", question: "اذكر نوعاً من الطيور", answers: ["صقر","نسر","عقاب","باز","شاهين","حر","جير","وكري","بومة","غراب","حمامة","حمام","يمامة","عصفور","بلبل","هدهد","نعامة","بطريق","دجاجة","ديك","بطة","بط","وزة","اوز","بجعة","نورس","طاووس","ببغاء","كروان","حبارى","قطا","سمان","فري","ديك رومي","لقلق","مالك الحزين","فلامنغو","نحام","كناري","حسون","زرزور","سنونو","طائر الطنان","نقار الخشب","كاسكو","قمري","دوري"] },
-      { category: "🍎 فواكه", question: "اذكر نوعاً من الفواكه", answers: ["تفاح","موز","برتقال","يوسفي","افندي","ليمون","عنب","فراولة","توت","كرز","خوخ","مشمش","برقوق","كمثرى","اجاص","رمان","تين","بطيخ","حبحب","جح","شمام","خربز","مانجو","اناناس","كيوي","بابايا","جوافة","افوكادو","جوز الهند","نارجيل","بلح","رطب","تمر","نبق","سدر","كاكا","ليتشي","دراق","قشطة","بوملي","جريب فروت","زبيب"] },
-      { category: "☕ مشروبات", question: "اذكر مشروباً ساخناً أو بارداً", answers: ["ماء","مويه","شاي","قهوة","قهوة عربية","قهوة تركية","اسبريسو","امريكانو","لاتيه","كابتشينو","موكا","سبانش لاتيه","ماتشا","نسكافيه","هوت شوكليت","كاكاو","حليب","لبن","عصير","عصير برتقال","عصير تفاح","عصير مانجو","عصير فراولة","عصير ليمون","ليمون بالنعناع","كوكتيل","سموذي","موهيتو","بيبسي","كولا","كوكاكولا","سفن اب","سبرايت","ميرندا","فانتا","ديو","ماونتن ديو","ريد بول","كود رد","بايسن","سحلب","زنجبيل","يانسون","نعناع","كركديه","قرفة","حلبة","سوبيا","فيمتو","تانج","شاي كرك","شاي عدني"] },
-      { category: "🍰 حلويات", question: "اذكر نوعاً من الحلويات أو المعجنات", answers: ["كيك","تورتة","بسبوسة","كنافة","بقلاوة","لقيمات","قطايف","معمول","غريبة","بيتي فور","كوكيز","براونيز","دونات","كروسان","سينابون","وافل","بان كيك","كريب","ايسكريم","جيلاتي","مهلبية","كاسترد","كريم كراميل","جلي","ام علي","تراميسو","تشيز كيك","ماكرون","شوكولاتة","حلاوة طحينية","رهش","حلقوم","ملبن","زلابية","بلح الشام","اصابع زينب","عوامة","حنيني","كليجا","مقشوش","تمرية","نوتيلا","عسل","مربى"] },
-      { category: "🔧 أجزاء السيارة", question: "اذكر قطعة أو جزءاً في السيارة", answers: ["مكينة","محرك","قير","ناقل حركة","رديتر","بطارية","دينمو","سلف","بواجي","فحمات","هوبات","فرامل","مكابح","كفر","كفرات","اطار","جنط","مساعدات","يايات","مقصات","عكوس","عمود كردان","دفرنس","شكمان","كنداسة","تانكي","خزان وقود","طرمبة","فلتر","زيت","دركسون","طارة","مقود","مقعد","مرتبة","حزام امان","ايرباق","طبلون","عداد","مسجل","شاشة","مكيف","كمبروسر","مروحة","نور","شمعة","اسطب","اشارة","غماز","مراية","زجاج","قزاز","مساحات","صدام","رفرف","كبوت","شنطة","باب","مقبض","بوري","هرن","استبنة","عفريتة"] },
-      { category: "📱 تطبيقات ومواقع", question: "اذكر تطبيقاً أو موقعاً إلكترونياً مشهوراً", answers: ["واتساب","سناب شات","انستقرام","تويتر","اكس","تيك توك","يوتيوب","فيسبوك","تيليقرام","ديسكورد","لينكد ان","بينتريست","ريديت","قوقل","جيميل","خرائط قوقل","قوقل ماب","زوم","تيمز","نتفليكس","شاهد","يوتيوب ميوزك","سبوتيفاي","ساوند كلاود","انغامي","اوبر","كريم","جاهز","هنقرستيشن","مرسول","تويو","نون","امازون","علي اكسبريس","شي ان","حراج","ابشر","توكلنا","نفاذ","صحتي","الراجحي","اس تي سي باي","مدى باي","ابل باي","باي بال","تشات جي بي تي","جيميناي","كانفا","فوتوشوب"] },
-      { category: "🍔 مطاعم وكافيهات", question: "اذكر مطعماً أو كافيه مشهوراً", answers: ["البيك","ماكدونالدز","ماك","كنتاكي","هرفي","كودو","برجر كنج","هارديز","شاورمر","الطازج","الرومانسية","الناضج","شواية الخليج","بيت الشواية","ماما نورة","عمو حمزة","دومينوز","بيتزا هت","بابا جونز","مايسترو","صب واي","تكساس","بافلو","فايف قايز","شيك شاك","بيق تيستي","جان برجر","هامبرغيني","واقيو","ستاربكس","دانكن","دانكن دونتس","تيم هورتنز","كوستا","بارنز","هاف مليون","عنوان القهوة","دوز","خطوة جمل","ارابيكا","جافا تايم","كاريبو","باسكن روبنز","كون زون","سينابون","كريسبي كريم"] },
-      { category: "⚽ نجوم الكرة", question: "اذكر لاعب كرة قدم عالمي أو عربي مشهور", answers: ["ميسي","كريستيانو","رونالدو","نيمار","مبابي","هالاند","صلاح","محمد صلاح","بنزيما","مودريتش","كروس","دي بروين","ليفاندوفسكي","سواريز","بيلينجهام","فينيسيوس","لامين يامال","رودري","كانتي","محرز","رياض محرز","حكيمي","اشرف حكيمي","سالم الدوسري","سامي الجابر","ماجد عبدالله","ياسر القحطاني","محمد نور","الشلهوب","فهد المولد","العويس","البليهي","تمبكتي","كنو","سلمان الفرج","ابوتريكة","زيدان","مارادونا","بيليه","رونالدينيو","كاكا","انييستا","تشافي","بويول","راموس","نوير","بوفون","كاسياس","بونو","ياسين بونو"] },
-      { category: "🌴 نخيل وتمور", question: "اذكر نوعاً من أنواع التمور المشهورة", answers: ["سكري","اخلاص","خلاص","صقعي","عجوة","مجدول","برحي","روثانة","صفري","نبتة علي","نبتة سيف","خضري","شيشي","رزيز","مكتومي","منيفي","سلطانة","عنبرة","حلوة","حلوة الجوف","حساوية","هلالي","قطارة","قسب","دقلة نور","مجهول","برني","صفاوي","كعيكة","ونانة"] },
-      { category: "🗣️ لهجات وكلمات سعودية", question: "اذكر كلمة عامية سعودية مشهورة", answers: ["ابشر","سم","لبيه","هلا","ارحب","يا هلا","والله","كفو","ونعم","ما قصرت","يعطيك العافية","سلامتك","فديتك","وش العلم","علومك","اخبارك","زين","طيب","تمام","خلاص","يلا","امش","تعال","روح","هنا","هناك","الحين","توه","بكرة","امس","واجده","شوي","مرة","جد","صدق","والله انك","يا رجال","يا ولد","يا بنت","حياك","تفضل","قهوة","فنجال"] }
-    ];
 
     // =========================================================
     // ثوابت اللعبة والمتغيرات العامة
     // =========================================================
     const MIN_PLAYERS = 2;
     const MAX_PLAYERS = 5;
-    const TOTAL_ROUNDS = 10;          // 5 شبكة + 5 أدوار
-    const GRID_ROUNDS_COUNT = 5;      // أول 5 جولات
-    const GRID_SQUARES = 12;          // 12 مربع في طور الشبكة
-    const TURN_SLOTS_COUNT = 5;       // 5 إجابات في طور الأدوار
-    const ROUND_DURATION_SEC = 150;   // مدة الجولة الواحدة
-    const TURN_SECONDS = 15;          // 15 ثانية لكل لاعب في طور الأدوار
+    const TOTAL_ROUNDS = 10;
+    const GRID_ROUNDS_COUNT = 5;
+    const GRID_SQUARES = 12;
+    const TURN_SLOTS_COUNT = 5;
+    const ROUND_DURATION_SEC = 150;
+    const TURN_SECONDS = 15;
     const AUTO_NEXT_SECONDS = 6;
     const botNamesPool = ["سارة", "خالد", "فيصل", "نورة", "تركي", "ريم", "سلطان", "العنود"];
 
@@ -446,6 +417,10 @@
     let modalShownForState = "";
     let adTimerInterval = null;
     let rewardAdInitialized = false;
+
+    // قيود المساعدة لكل لاعب (كشف 1/جولة، تخطي 1/قيم)
+    let skipUsedInMatch = false;
+    let hintUsedInRound = false;
 
     function isTurnRound(roundIdx) {
       return roundIdx >= GRID_ROUNDS_COUNT;
@@ -483,6 +458,47 @@
         .toLowerCase();
     }
 
+    function buildMatchQuestionsFromCategories(selectedCatIds) {
+      const activeIds = (selectedCatIds && selectedCatIds.length > 0)
+        ? selectedCatIds
+        : categorizedBank.map(c => c.id);
+
+      let pool = [];
+      categorizedBank.forEach(cat => {
+        if (activeIds.includes(cat.id)) {
+          cat.questions.forEach(q => {
+            pool.push({
+              category: cat.name,
+              question: q.question,
+              answers: q.answers
+            });
+          });
+        }
+      });
+
+      let result = shuffleArray(pool);
+      while (result.length < TOTAL_ROUNDS) {
+        result = result.concat(shuffleArray(pool));
+      }
+      return result.slice(0, TOTAL_ROUNDS);
+    }
+
+    function updateHelperButtonsUI() {
+      const hintBtn = document.getElementById('hint-ad-btn');
+      const skipBtn = document.getElementById('skip-ad-btn');
+      const hintTag = document.getElementById('hint-limit-tag');
+      const skipTag = document.getElementById('skip-limit-tag');
+
+      if (hintBtn && hintTag) {
+        hintBtn.disabled = hintUsedInRound;
+        hintTag.textContent = hintUsedInRound ? "مستخدم" : "1/جولة";
+      }
+      if (skipBtn && skipTag) {
+        skipBtn.disabled = skipUsedInMatch;
+        skipTag.textContent = skipUsedInMatch ? "مستخدم" : "1/قيم";
+      }
+    }
+
     window.startWithEffect = function(btn) {
       getAudioCtx();
       sfx.roundStart();
@@ -517,6 +533,7 @@
         code: code,
         hostId: myId,
         status: "lobby",
+        selectedCategories: [],
         players: [
           { id: myId, name: name, isHost: true, isBot: false, score: 0, colorIndex: 0 }
         ],
@@ -536,6 +553,8 @@
         errEl.textContent = "";
         lastRenderedRound = -1;
         modalShownForState = "";
+        skipUsedInMatch = false;
+        hintUsedInRound = false;
         listenToRoom(code);
       } catch (e) {
         errEl.textContent = "خطأ في الاتصال بـ Firebase!";
@@ -579,6 +598,8 @@
         errEl.textContent = "";
         lastRenderedRound = -1;
         modalShownForState = "";
+        skipUsedInMatch = false;
+        hintUsedInRound = false;
         listenToRoom(code);
       } catch (e) {
         sfx.wrong();
@@ -628,6 +649,8 @@
         lastRenderedRound = -1;
         lastTurnSlotIndex = -1;
         modalShownForState = "";
+        skipUsedInMatch = false;
+        hintUsedInRound = false;
         clearInterval(botInterval);
         clearInterval(autoNextInterval);
         clearInterval(turnTimerInterval);
@@ -656,13 +679,38 @@
     }
 
     // =========================================================
-    // 3. إدارة غرفة الانتظار (Lobby)
+    // 3. إدارة غرفة الانتظار (Lobby) واختيار الكاتقوريات
     // =========================================================
     window.copyRoomCode = function() {
       navigator.clipboard.writeText(currentRoomCode);
       const btn = document.getElementById('copy-code-btn');
       btn.textContent = "✅ تم النسخ!";
       setTimeout(() => btn.textContent = "📋 نسخ الكود", 1500);
+    };
+
+    window.toggleCategorySelection = async function(catId) {
+      if (!roomData || roomData.hostId !== myId) return;
+      sfx.tick();
+      const current = new Set(roomData.selectedCategories || []);
+      if (current.has(catId)) current.delete(catId);
+      else current.add(catId);
+
+      await updateDoc(doc(db, "rooms", currentRoomCode), {
+        selectedCategories: Array.from(current)
+      });
+    };
+
+    window.toggleAllCategories = async function() {
+      if (!roomData || roomData.hostId !== myId) return;
+      sfx.tick();
+      const current = roomData.selectedCategories || [];
+      const nextVal = (current.length === categorizedBank.length)
+        ? []
+        : categorizedBank.map(c => c.id);
+
+      await updateDoc(doc(db, "rooms", currentRoomCode), {
+        selectedCategories: nextVal
+      });
     };
 
     window.addTestPlayer = async function() {
@@ -709,6 +757,39 @@
         list.appendChild(li);
       });
 
+      const selectedCats = roomData.selectedCategories || [];
+      const catsGrid = document.getElementById('categories-grid');
+      const allBtn = document.getElementById('select-all-cats-btn');
+      const hintEl = document.getElementById('cat-picker-hint');
+
+      allBtn.style.display = isHost ? "inline-block" : "none";
+      allBtn.textContent = (selectedCats.length === categorizedBank.length) ? "إلغاء الكل" : "تحديد الكل";
+
+      if (isHost) {
+        hintEl.textContent = selectedCats.length > 0
+          ? `تم اختيار (${selectedCats.length}) كاتقوري — اضغط للإضافة أو الإزالة:`
+          : "اختر كاتقوري أو أكثر (بدون اختيار = عشوائي من جميع الكاتقوريات)";
+      } else {
+        hintEl.textContent = selectedCats.length > 0
+          ? `الكاتقوريات التي اختارها المضيف (${selectedCats.length}):`
+          : "المضيف ترك الاختيار عشوائياً من جميع الكاتقوريات";
+      }
+
+      catsGrid.innerHTML = "";
+      categorizedBank.forEach(cat => {
+        const isSelected = selectedCats.includes(cat.id);
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.className = `cat-chip ${isSelected ? 'selected' : ''} ${!isHost ? 'readonly' : ''}`;
+        if (isHost) btn.onclick = () => toggleCategorySelection(cat.id);
+        else btn.disabled = true;
+        btn.innerHTML = `
+          <span class="cat-chip-name">${cat.name}</span>
+          <span class="cat-chip-count">${cat.questions.length} سؤال</span>
+        `;
+        catsGrid.appendChild(btn);
+      });
+
       const addBtn = document.getElementById('add-bot-btn');
       const startBtn = document.getElementById('start-game-btn');
 
@@ -732,14 +813,12 @@
     }
 
     // =========================================================
-    // 4. بدء المباراة وإعداد الجولات (1-5 شبكة | 6-10 أدوار)
+    // 4. بدء المباراة وإعداد الجولات
     // =========================================================
     window.startNewMatch = async function() {
       if (!roomData || roomData.hostId !== myId || roomData.players.length < MIN_PLAYERS) return;
-
-      const selectedQuestions = shuffleArray(questionsBank).slice(0, TOTAL_ROUNDS);
+      const selectedQuestions = buildMatchQuestionsFromCategories(roomData.selectedCategories);
       const resetPlayers = roomData.players.map(p => ({ ...p, score: 0 }));
-
       await setupRoundOnServer(0, selectedQuestions, resetPlayers);
     };
 
@@ -797,12 +876,11 @@
     }
 
     // =========================================================
-    // 5. عدّاد الجولة الواحدة (انتقال تلقائي)
+    // 5. عدّاد الجولة الواحدة
     // =========================================================
     function startRoundMasterClock(isHost) {
       clearInterval(roundClockInterval);
       lastRoundTickSec = -1;
-
       const clockEl = document.getElementById('round-clock-badge');
 
       const updateClock = async () => {
@@ -810,7 +888,6 @@
           clearInterval(roundClockInterval);
           return;
         }
-
         const started = roomData.roundStartedAt || Date.now();
         const elapsed = (Date.now() - started) / 1000;
         const left = Math.max(0, Math.ceil(ROUND_DURATION_SEC - elapsed));
@@ -829,9 +906,7 @@
         if (elapsed >= ROUND_DURATION_SEC) {
           clearInterval(roundClockInterval);
           sfx.timeout();
-          if (isHost) {
-            await finishRoundByTimeout();
-          }
+          if (isHost) await finishRoundByTimeout();
         }
       };
 
@@ -842,14 +917,12 @@
     async function finishRoundByTimeout() {
       if (!roomData || roomData.status !== "playing") return;
       const roomRef = doc(db, "rooms", currentRoomCode);
-
       try {
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(roomRef);
           if (!snap.exists()) return;
           const latest = snap.data();
           if (latest.status !== "playing") return;
-
           const nextStatus = (latest.currentRoundIndex + 1 >= TOTAL_ROUNDS) ? "match_end" : "round_end";
           tx.update(roomRef, { status: nextStatus });
         });
@@ -859,10 +932,25 @@
     }
 
     // =========================================================
-    // 6. أزرار التخطي وكشف الإجابة مع الإعلان داخل نفس الصفحة
+    // 6. أزرار التخطي (مرة بالقيم) وكشف الإجابة (مرة بالجولة)
     // =========================================================
     window.triggerAdAction = function(actionType) {
       if (!roomData || roomData.status !== "playing") return;
+
+      if (actionType === 'hint' && hintUsedInRound) {
+        sfx.wrong();
+        showFeedback("⚠️ استخدمت كشف الإجابة في هذه الجولة!");
+        return;
+      }
+      if (actionType === 'skip' && skipUsedInMatch) {
+        sfx.wrong();
+        showFeedback("⚠️ استخدمت تخطي السؤال في هذا القيم!");
+        return;
+      }
+
+      if (actionType === 'hint') hintUsedInRound = true;
+      if (actionType === 'skip') skipUsedInMatch = true;
+      updateHelperButtonsUI();
 
       const adModal = document.getElementById('ad-reward-modal');
       const titleEl = document.getElementById('ad-reward-title');
@@ -873,7 +961,6 @@
       countEl.textContent = sec;
       adModal.classList.remove('hidden');
 
-      // تفعيل إعلان AdSense داخل نفس النافذة بدون مغادرة الصفحة
       if (!rewardAdInitialized) {
         try {
           (adsbygoogle = window.adsbygoogle || []).push({});
@@ -892,11 +979,8 @@
           adModal.classList.add('hidden');
           sfx.correct(false);
 
-          if (actionType === 'skip') {
-            await finishRoundByTimeout();
-          } else if (actionType === 'hint') {
-            await executeRevealAnswer();
-          }
+          if (actionType === 'skip') await finishRoundByTimeout();
+          else if (actionType === 'hint') await executeRevealAnswer();
         }
       }, 1000);
     };
@@ -914,7 +998,7 @@
         if (available.length > 0 && me) {
           const picked = available[Math.floor(Math.random() * available.length)];
           await claimSquareOnline(me, picked, normalizeArabic(picked));
-          showFeedback(`💡تم كشف : ${picked}`);
+          showFeedback(`💡 تم كشف : ${picked}`);
         }
       } else {
         const usedInTurn = new Set(
@@ -935,7 +1019,7 @@
     }
 
     // =========================================================
-    // 7. رسم الواجهة النشطة (حسب طور الجولة)
+    // 7. رسم الواجهة النشطة
     // =========================================================
     function renderActiveRound() {
       const qData = roomData.matchQuestions[roomData.currentRoundIndex];
@@ -950,6 +1034,12 @@
       modeBadge.className = turnMode ? "mode-pill turn-pill" : "mode-pill";
 
       if (lastRenderedRound !== roomData.currentRoundIndex) {
+        if (roomData.currentRoundIndex === 0) {
+          skipUsedInMatch = false;
+        }
+        hintUsedInRound = false;
+        updateHelperButtonsUI();
+
         lastRenderedRound = roomData.currentRoundIndex;
         lastTurnSlotIndex = -1;
         lastKnownUsedCount = (roomData.usedAnswers || []).length;
@@ -967,20 +1057,16 @@
 
         if (roomData.status === "playing") {
           startRoundMasterClock(isHost);
-          if (!turnMode && isHost) {
-            startBotsOnHost();
-          }
+          if (!turnMode && isHost) startBotsOnHost();
         }
       }
 
-      // تشغيل صوت عند حجز مربع جديد في طور الشبكة
       const currentUsedCount = (roomData.usedAnswers || []).length;
       if (!turnMode && currentUsedCount > lastKnownUsedCount) {
         lastKnownUsedCount = currentUsedCount;
         sfx.correct(false);
       }
 
-      // لوحة النقاط
       const board = document.getElementById('scoreboard');
       board.style.gridTemplateColumns = `repeat(${roomData.players.length}, 1fr)`;
       board.innerHTML = '';
@@ -1036,9 +1122,7 @@
           ? "دورك الآن! اكتب إجابتك..."
           : `بانتظار إجابة ${currentSlot ? currentSlot.playerName : ''}...`;
 
-        if (isMyTurn && document.activeElement !== inputEl) {
-          inputEl.focus();
-        }
+        if (isMyTurn && document.activeElement !== inputEl) inputEl.focus();
 
         document.getElementById('turn-player-label').innerHTML = currentSlot
           ? `🎯 الدور على: <span class="turn-highlight">${currentSlot.playerName}</span>`
@@ -1075,7 +1159,7 @@
     }
 
     // =========================================================
-    // 8. عداد الثواني للدور الفردي (جولات 6-10)
+    // 8. عداد الثواني للدور الفردي
     // =========================================================
     function startTurnCountdown(isHost, currentSlot) {
       clearInterval(turnTimerInterval);
@@ -1117,9 +1201,7 @@
         if (elapsed >= TURN_SECONDS) {
           clearInterval(turnTimerInterval);
           sfx.timeout();
-          if (isHost) {
-            await advanceTurnSlot(currentSlot.slotIndex, "", "timeout");
-          }
+          if (isHost) await advanceTurnSlot(currentSlot.slotIndex, "", "timeout");
         }
       }, 250);
     }
@@ -1197,7 +1279,7 @@
     }
 
     // =========================================================
-    // 9. حجز المربعات في طور الشبكة (جولات 1-5)
+    // 9. حجز المربعات في طور الشبكة
     // =========================================================
     async function claimSquareOnline(playerObj, displayWord, normWord) {
       if (!playerObj) return;
@@ -1259,13 +1341,10 @@
       setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 1800);
     }
 
-    // تثبيت التمرير على مربع الكتابة والمربعات تحته عند فتح كيبورد الجوال
     document.getElementById('answer-input').addEventListener('focus', () => {
       setTimeout(() => {
         const bar = document.querySelector('.top-controls-bar');
-        if (bar) {
-          bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 280);
     });
 
@@ -1321,8 +1400,51 @@
     }
 
     // =========================================================
-    // 10. نافذة نهاية الجولة والانتقال التلقائي
+    // 10. نافذة نهاية الجولة والانتقال التلقائي + مشاركة النتيجة
     // =========================================================
+    window.shareMatchResult = async function() {
+      if (!roomData) return;
+      const sorted = [...roomData.players].sort((a, b) => b.score - a.score);
+      const medals = ["🥇", "🥈", "🥉"];
+
+      let lines = [
+        `🔥 نتائج التحدي في لعبة «اهبد»!`,
+        `🏆 الكنق: ${sorted[0].name} (${sorted[0].score} نقطة)`,
+        ``
+      ];
+
+      sorted.forEach((p, idx) => {
+        const prefix = medals[idx] || `#${idx + 1}`;
+        lines.push(`${prefix} ${p.name}: ${p.score} نقطة`);
+      });
+
+      lines.push(``);
+      lines.push(`🎮 تحدّانا الآن من جوالك أو اللابتوب:`);
+      lines.push(GAME_SITE_URL);
+
+      const shareText = lines.join("\n");
+      const feedbackEl = document.getElementById('share-feedback');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "نتائج لعبة اهبد!",
+            text: shareText,
+            url: GAME_SITE_URL
+          });
+          feedbackEl.textContent = "✅ تمت المشاركة بنجاح!";
+          return;
+        } catch (err) {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(shareText);
+        feedbackEl.textContent = "✅ تم نسخ النتيجة مع رابط اللعبة! الصقها في الواتساب أو القروب";
+      } catch (e) {
+        feedbackEl.textContent = `شارك الرابط: ${GAME_SITE_URL}`;
+      }
+    };
+
     function showEndModal(isHost) {
       clearInterval(botInterval);
       clearInterval(autoNextInterval);
@@ -1335,6 +1457,10 @@
       const btn = document.getElementById('next-round-btn');
       const revealBox = document.getElementById('turn-reveal-box');
       const revealList = document.getElementById('turn-reveal-list');
+      const shareWrap = document.getElementById('share-result-wrap');
+      const shareFeedback = document.getElementById('share-feedback');
+
+      shareFeedback.textContent = "";
 
       if (isTurnRound(roomData.currentRoundIndex) && roomData.turnSlots?.length) {
         revealBox.classList.remove('hidden');
@@ -1342,14 +1468,9 @@
         roomData.turnSlots.forEach(slot => {
           const li = document.createElement('li');
           li.className = `reveal-item ${slot.isCorrect ? 'rev-ok' : 'rev-bad'}`;
-          const ansDisplay = slot.status === "timeout"
-            ? "انتهى الوقت ⌛"
-            : (slot.word || "—");
+          const ansDisplay = slot.status === "timeout" ? "انتهى الوقت ⌛" : (slot.word || "—");
           const resultBadge = slot.isCorrect ? "✅ صح (+2)" : "❌ خطأ (0)";
-          li.innerHTML = `
-            <span><strong>${slot.playerName}:</strong> ${ansDisplay}</span>
-            <span>${resultBadge}</span>
-          `;
+          li.innerHTML = `<span><strong>${slot.playerName}:</strong> ${ansDisplay}</span><span>${resultBadge}</span>`;
           revealList.appendChild(li);
         });
       } else {
@@ -1368,6 +1489,7 @@
       });
 
       if (roomData.status === "match_end") {
+        shareWrap.classList.remove('hidden');
         if (isHost) savePlayersToLeaderboard(roomData.players);
         title.textContent = `🏆 الكنق: ${sortedPlayers[0].name}!`;
         if (isHost) {
@@ -1383,6 +1505,7 @@
           btn.textContent = "بانتظار المضيف للعودة للغرفة...";
         }
       } else {
+        shareWrap.classList.add('hidden');
         title.textContent = `انتهت الجولة ${roomData.currentRoundIndex + 1} من ${TOTAL_ROUNDS}`;
         let secondsLeft = AUTO_NEXT_SECONDS;
 
@@ -1553,11 +1676,7 @@
     }
   </script>
 
-  <!-- =====================================================
-       8. بنر إعلان Google AdSense الثابت في جميع الشاشات
-       ===================================================== -->
   <div id="global-fixed-ad" class="fixed-bottom-ad">
-    <!-- اهبد -->
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-3209690944379221"
